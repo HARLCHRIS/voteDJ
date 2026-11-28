@@ -57,12 +57,34 @@ export async function GET() {
       : await roundsQuery;
 
     const rounds = roundRows ?? [];
-    const activeRoundRow =
-      rounds.find((r) => r.status === 'live') ??
-      rounds.find((r) => r.status === 'scheduled') ??
-      [...rounds].reverse().find((r) => r.status === 'completed') ??
-      rounds[0] ??
-      null;
+    const liveRounds = rounds.filter((r) => r.status === 'live');
+    let activeRoundRow = liveRounds[liveRounds.length - 1] ?? null;
+
+    // Si plusieurs primes sont simultanément en statut `live`, prioriser celle
+    // qui possède un passage `open` (puis la prime la plus récente).
+    if (liveRounds.length > 1) {
+      const { data: openLiveRows } = await serviceClient
+        .from('performances')
+        .select('round_id')
+        .in(
+          'round_id',
+          liveRounds.map((r) => r.id)
+        )
+        .eq('status', 'open');
+
+      const openRoundIds = new Set((openLiveRows ?? []).map((p) => p.round_id));
+      activeRoundRow =
+        [...liveRounds].reverse().find((r) => openRoundIds.has(r.id)) ??
+        activeRoundRow;
+    }
+
+    if (!activeRoundRow) {
+      activeRoundRow =
+        rounds.find((r) => r.status === 'scheduled') ??
+        [...rounds].reverse().find((r) => r.status === 'completed') ??
+        rounds[0] ??
+        null;
+    }
 
     const activeRound: PublicRoundSummary | null = activeRoundRow
       ? {
