@@ -5,7 +5,10 @@ import type { LiveStatusPayload, PublicPerformanceItem, PublicRoundSummary } fro
 export const dynamic = 'force-dynamic';
 
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=0, s-maxage=2, must-revalidate',
+  'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate',
+  'CDN-Cache-Control': 'no-store',
+  'Vercel-CDN-Cache-Control': 'no-store',
+  Pragma: 'no-cache',
 };
 
 const DEMO_FALLBACK_PAYLOAD: LiveStatusPayload = {

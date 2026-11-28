@@ -118,6 +118,8 @@ export function VotePosterScreen({
   const isActionClickable =
     phase === 'unauthenticated' ||
     (phase === 'open' && !isBindingPending) ||
+    phase === 'closed' ||
+    phase === 'waiting' ||
     phase === 'error';
 
   const handleLeftBlockClick = () => {
@@ -130,7 +132,10 @@ export function VotePosterScreen({
       setPickerOpen((prev) => !prev);
       return;
     }
-    if (phase === 'error' && onRetry) {
+    if (
+      (phase === 'error' || phase === 'closed' || phase === 'waiting') &&
+      onRetry
+    ) {
       onRetry();
     }
   };
@@ -345,9 +350,9 @@ export function VotePosterScreen({
               className={cn(
                 'col-span-6 flex min-h-[64px] items-center justify-center px-2.5 py-2 text-center transition focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#E5ED1B] sm:min-h-[68px] sm:px-3',
                 phase === 'waiting' &&
-                  'cursor-default bg-[#4B554E] text-white/90',
+                  'cursor-pointer bg-[#4B554E] text-white/90 hover:bg-[#57635B] active:brightness-95',
                 phase === 'closed' &&
-                  'cursor-default bg-[#5C1212] text-white',
+                  'cursor-pointer bg-[#5C1212] text-white hover:bg-[#6E1717] active:brightness-95',
                 phase === 'voted' &&
                   'cursor-default bg-[#09421A] text-[#E5ED1B]',
                 phase === 'error' &&
